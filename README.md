@@ -1,15 +1,27 @@
-# 😴 Sleep Alarm Detector
+# 😴 Sleep Detect Alarm System
 
-Detects when you fall asleep at your desk using your webcam. Shows a **green** face box when you're awake and a **red** pulsing alert when your eyes are closed too long — and plays an alarm sound to wake you up.
+A Python-based computer vision application that monitors eye movements through a webcam to detect signs of drowsiness. When the user's eyes remain closed for a specified duration, the system displays a visual warning and plays an alarm to help prevent accidental sleep.
+
+---
+
+## Features
+
+* 👁️ Real-time eye monitoring using a webcam
+* 🟢 Green face bounding box while the user is awake
+* 🟠 Eye closure timer with a progress indicator
+* 🔴 Red warning overlay when drowsiness is detected
+* 🔊 Alarm sound that continues until the eyes reopen
+* ⚙️ Adjustable detection sensitivity and alert duration
 
 ---
 
 ## Requirements
 
-- Python 3.8+
-- Webcam
+* Python 3.8 or later
+* Webcam
+* Required Python libraries
 
-Install dependencies:
+Install the dependencies:
 
 ```bash
 pip install mediapipe opencv-python numpy pygame
@@ -17,53 +29,73 @@ pip install mediapipe opencv-python numpy pygame
 
 ---
 
-## Setup
+## Project Setup
 
-1. **Clone / download** this folder.
-2. **Add your alarm sound** — place any `.mp3` or `.wav` file in the project folder and update the path in `sleep_alarm.py`:
+1. Download or clone this repository.
+2. Place an alarm sound (`.mp3` or `.wav`) in the project folder.
+3. Update the alarm file name in `sleep_alarm.py` if necessary:
 
 ```python
-ALARM_SOUND_FILE = r"/full/path/to/your/alarm.mp3"
+ALARM_SOUND_FILE = "your_alarm_file.mp3"
 ```
 
-3. **(Optional) Tune the settings** at the top of `sleep_alarm.py`:
+You can also modify the following values to adjust the detection behavior:
 
-| Variable | Default | Description |
-|---|---|---|
-| `EAR_THRESHOLD` | `0.22` | Eye openness threshold — lower = less sensitive |
-| `EYE_CLOSED_SECONDS` | `2.5` | Seconds eyes must stay closed to trigger alarm |
+| Variable             | Default | Purpose                                    |
+| -------------------- | ------- | ------------------------------------------ |
+| `EAR_THRESHOLD`      | `0.22`  | Determines when eyes are considered closed |
+| `EYE_CLOSED_SECONDS` | `2.5`   | Time before the alarm is activated         |
 
 ---
 
-## Run
+## Running the Application
+
+Execute the following command:
 
 ```bash
-python3 sleep_alarm.py
+python sleep_alarm.py
 ```
 
-Press **Q** to quit.
+Press **Q** to close the application.
 
 ---
 
-## How It Works
+## Working Principle
 
-| Status | Signal | What's shown |
-|---|---|---|
-| 👁️ Eyes open | 🟢 Green | Green face box + "AWAKE" pill |
-| 😴 Eyes closing | 🟠 Orange bar | Progress bar filling up |
-| 🚨 Eyes closed ≥ 2.5s | 🔴 Red | Pulsing red overlay + alarm sound |
+The application uses **MediaPipe Face Mesh** to detect facial landmarks from the webcam feed. It calculates the **Eye Aspect Ratio (EAR)** for both eyes in every frame.
 
-- Uses **MediaPipe Face Mesh** to track 468 facial landmarks in real time.
-- Computes the **Eye Aspect Ratio (EAR)** for both eyes — when EAR drops below the threshold, the countdown starts.
-- Alarm loops until you open your eyes.
+* Eyes open → Normal monitoring with a green face box.
+* Eyes closed briefly → A timer starts counting.
+* Eyes closed longer than the configured limit → A red warning appears and the alarm begins playing.
+* Once the eyes reopen, the alarm automatically stops.
+
+---
+
+## Status Display
+
+| Condition               | Display                                    |
+| ----------------------- | ------------------------------------------ |
+| Awake                   | 🟢 Green face box with **AWAKE** indicator |
+| Eyes closed temporarily | 🟠 Progress bar showing elapsed time       |
+| Drowsiness detected     | 🔴 Red alert screen with alarm sound       |
 
 ---
 
 ## Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| Black screen / no camera | Change `cv2.VideoCapture(1)` to `cv2.VideoCapture(0)` in `sleep_alarm.py` |
-| Alarm not playing | Check the file path in `ALARM_SOUND_FILE` is correct |
-| Too many false triggers | Increase `EAR_THRESHOLD` to `0.25` |
-| Alarm fires too quickly | Increase `EYE_CLOSED_SECONDS` to `3.0` or higher |
+| Issue                     | Suggested Solution                                                             |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| Webcam not detected       | Change `cv2.VideoCapture(1)` to `cv2.VideoCapture(0)` in `sleep_alarm.py`.     |
+| Alarm sound not working   | Verify that the alarm file exists and the filename matches `ALARM_SOUND_FILE`. |
+| Frequent false detections | Increase the `EAR_THRESHOLD` value slightly.                                   |
+| Alarm activates too early | Increase `EYE_CLOSED_SECONDS` to a higher value.                               |
+
+---
+
+## Technologies Used
+
+* Python
+* OpenCV
+* MediaPipe Face Mesh
+* NumPy
+* Pygame
